@@ -1,0 +1,232 @@
+// ShopWithSponge – Randomized + Guided Amazon Affiliate Prototype
+// Affiliate ID: shopwithspong-20
+
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { motion } from "framer-motion";
+
+const AFFILIATE_TAG = "shopwithspong-20";
+
+// Example placeholder data for randomizer (mocked)
+const mockProducts = {
+  running: [
+    {
+      title: "Nike Air Zoom Pegasus 41",
+      link: "https://www.amazon.com/dp/B0D1234567",
+      image: "https://via.placeholder.com/200x200?text=Nike+Pegasus",
+      price: "$139.99",
+      rating: 4.8,
+    },
+    {
+      title: "ASICS Gel-Kayano 31",
+      link: "https://www.amazon.com/dp/B0D7654321",
+      image: "https://via.placeholder.com/200x200?text=ASICS+Kayano",
+      price: "$159.99",
+      rating: 4.7,
+    },
+  ],
+  headphones: [
+    {
+      title: "Sony WH-1000XM5 Noise Cancelling Headphones",
+      link: "https://www.amazon.com/dp/B0B1234567",
+      image: "https://via.placeholder.com/200x200?text=Sony+XM5",
+      price: "$348.00",
+      rating: 4.8,
+    },
+    {
+      title: "Bose QuietComfort Ultra",
+      link: "https://www.amazon.com/dp/B0C1234567",
+      image: "https://via.placeholder.com/200x200?text=Bose+QC+Ultra",
+      price: "$379.00",
+      rating: 4.7,
+    },
+  ],
+  kitchen: [
+    {
+      title: "Instant Pot Duo 7-in-1",
+      link: "https://www.amazon.com/dp/B08PQ2KWHS",
+      image: "https://via.placeholder.com/200x200?text=Instant+Pot+Duo",
+      price: "$99.99",
+      rating: 4.8,
+    },
+    {
+      title: "Ninja Air Fryer XL",
+      link: "https://www.amazon.com/dp/B07FDJMC9Q",
+      image: "https://via.placeholder.com/200x200?text=Ninja+Air+Fryer",
+      price: "$129.99",
+      rating: 4.7,
+    },
+  ],
+};
+
+export default function ShopWithSponge() {
+  const [mode, setMode] = useState("random");
+  const [category, setCategory] = useState("running");
+  const [product, setProduct] = useState(null);
+  const [query, setQuery] = useState("");
+  const [guidedProduct, setGuidedProduct] = useState(null);
+
+  const categories = Object.keys(mockProducts);
+
+  // Random mode: shuffle a product
+  const shuffleProduct = () => {
+    const items = mockProducts[category];
+    const random = items[Math.floor(Math.random() * items.length)];
+    setProduct(random);
+    setGuidedProduct(null);
+  };
+
+  // Guided mode: simple simulation of "smart" matching
+  const handleGuidedSearch = () => {
+    const q = query.toLowerCase();
+    let found;
+
+    if (q.includes("shoe") || q.includes("run")) {
+      found = mockProducts.running[0];
+    } else if (q.includes("headphone") || q.includes("music")) {
+      found = mockProducts.headphones[0];
+    } else if (q.includes("cook") || q.includes("kitchen")) {
+      found = mockProducts.kitchen[0];
+    } else {
+      // fallback random pick
+      const all = Object.values(mockProducts).flat();
+      found = all[Math.floor(Math.random() * all.length)];
+    }
+
+    setGuidedProduct(found);
+    setProduct(null);
+  };
+
+  const affiliateLink = (link) => `${link}?tag=${AFFILIATE_TAG}`;
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center p-6">
+      <h1 className="text-3xl font-bold mb-2">🧽 Shop With Sponge</h1>
+      <p className="text-gray-600 mb-6 text-center max-w-md">
+        Discover one great product at a time — no endless scrolling or analysis
+        paralysis.
+      </p>
+
+      {/* Mode Switcher */}
+      <div className="flex gap-3 mb-8">
+        <Button
+          variant={mode === "random" ? "default" : "outline"}
+          onClick={() => setMode("random")}
+        >
+          Random Mode
+        </Button>
+        <Button
+          variant={mode === "guided" ? "default" : "outline"}
+          onClick={() => setMode("guided")}
+        >
+          Guided Mode
+        </Button>
+      </div>
+
+      {/* Random Mode UI */}
+      {mode === "random" && (
+        <>
+          <div className="flex gap-3 mb-6">
+            {categories.map((cat) => (
+              <Button
+                key={cat}
+                variant={category === cat ? "default" : "outline"}
+                onClick={() => setCategory(cat)}
+              >
+                {cat.charAt(0).toUpperCase() + cat.slice(1)}
+              </Button>
+            ))}
+          </div>
+
+          <Button onClick={shuffleProduct} className="mb-6">
+            Shuffle Product
+          </Button>
+
+          {product && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <Card className="w-80">
+                <CardContent className="p-4 flex flex-col items-center text-center">
+                  <img
+                    src={product.image}
+                    alt={product.title}
+                    className="w-48 h-48 object-contain mb-4"
+                  />
+                  <h2 className="font-semibold text-lg mb-2">
+                    {product.title}
+                  </h2>
+                  <p className="text-gray-700 mb-1">{product.price}</p>
+                  <p className="text-yellow-500 mb-3">⭐ {product.rating}</p>
+                  <a
+                    href={affiliateLink(product.link)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700 transition"
+                  >
+                    View on Amazon
+                  </a>
+                </CardContent>
+              </Card>
+            </motion.div>
+          )}
+        </>
+      )}
+
+      {/* Guided Mode UI */}
+      {mode === "guided" && (
+        <motion.div
+          className="w-full max-w-md flex flex-col items-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+        >
+          <Input
+            placeholder="Describe what you’re looking for (e.g., lightweight shoes under $150)"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="mb-4"
+          />
+          <Button onClick={handleGuidedSearch} className="mb-6">
+            Show Me One Option
+          </Button>
+
+          {guidedProduct && (
+            <Card className="w-80">
+              <CardContent className="p-4 flex flex-col items-center text-center">
+                <img
+                  src={guidedProduct.image}
+                  alt={guidedProduct.title}
+                  className="w-48 h-48 object-contain mb-4"
+                />
+                <h2 className="font-semibold text-lg mb-2">
+                  {guidedProduct.title}
+                </h2>
+                <p className="text-gray-700 mb-1">{guidedProduct.price}</p>
+                <p className="text-yellow-500 mb-3">
+                  ⭐ {guidedProduct.rating}
+                </p>
+                <a
+                  href={affiliateLink(guidedProduct.link)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-blue-600 text-white px-4 py-2 rounded-full hover:bg-blue-700 transition"
+                >
+                  View on Amazon
+                </a>
+              </CardContent>
+            </Card>
+          )}
+        </motion.div>
+      )}
+
+      <footer className="mt-10 text-xs text-gray-500 text-center">
+        As an Amazon Associate, I earn from qualifying purchases.
+        <br />
+        © {new Date().getFullYear()} Shop With Sponge
+      </footer>
+    </div>
+  );
+}
